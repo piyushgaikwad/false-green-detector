@@ -45,7 +45,10 @@ public final class ResultWriter {
         String json = toJson(result);
 
         Path outFile = Path.of(outputPath);
-        Files.createDirectories(outFile.getParent());
+        Path parent = outFile.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
         Files.writeString(outFile, json, StandardCharsets.UTF_8);
 
         stdout.println(json);
