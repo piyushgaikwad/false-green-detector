@@ -5,6 +5,8 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import java.util.stream.Collectors;
 
 /**
@@ -28,7 +30,7 @@ public final class CLIParser {
         if (raw.containsKey("--logs"))             b.logsPath(raw.get("--logs"));
         if (raw.containsKey("--cache-meta"))       b.cacheMetaPath(raw.get("--cache-meta"));
         if (raw.containsKey("--out"))              b.outputPath(raw.get("--out"));
-        if (raw.containsKey("--error-pattern"))    b.extraErrorPattern(raw.get("--error-pattern"));
+        if (raw.containsKey("--error-pattern"))    b.extraErrorPattern(regex(raw, "--error-pattern"));
         if (raw.containsKey("--expected-branch"))  b.expectedBranch(raw.get("--expected-branch"));
         if (raw.containsKey("--expected-build-id")) b.expectedBuildId(raw.get("--expected-build-id"));
         if (raw.containsKey("--min-artifact-bytes")) b.minArtifactBytes(longVal(raw, "--min-artifact-bytes", 0));
@@ -64,6 +66,16 @@ public final class CLIParser {
             }
         }
         return m;
+    }
+
+    private static String regex(Map<String, String> m, String key) {
+        String v = m.get(key);
+        try {
+            Pattern.compile(v);
+            return v;
+        } catch (PatternSyntaxException e) {
+            throw new IllegalArgumentException("Invalid regex for " + key + ": " + v);
+        }
     }
 
     private static String require(Map<String, String> m, String key) {
