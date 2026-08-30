@@ -16,4 +16,15 @@ class CLIParserTest {
     void rejectsInvalidErrorPattern() {
         assertRejected("--error-pattern", "([");
     }
+
+    @Test
+    void rejectsUnreadableNumbers() {
+        assertRejected("--exit-code", "one");
+        assertRejected("--min-artifact-bytes", "10kb");
+    }
+
+    @Test
+    void rejectsUnreadableRunStart() {
+        assertRejected("--run-start", "yesterday");
+    }
 }

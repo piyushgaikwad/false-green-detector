@@ -1,6 +1,7 @@
 package com.fgd.config;
 
 import java.time.Instant;
+import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -39,7 +40,9 @@ public final class CLIParser {
 
         if (raw.containsKey("--run-start")) {
             try { b.runStartTime(Instant.parse(raw.get("--run-start"))); }
-            catch (Exception ignored) { /* best-effort */ }
+            catch (DateTimeParseException e) {
+                throw new IllegalArgumentException("Invalid ISO-8601 time for --run-start: " + raw.get("--run-start"));
+            }
         }
 
         if (raw.containsKey("--required")) {
@@ -86,11 +89,15 @@ public final class CLIParser {
 
     private static int integer(Map<String, String> m, String key, int def) {
         try { return Integer.parseInt(m.getOrDefault(key, String.valueOf(def))); }
-        catch (NumberFormatException e) { return def; }
+        catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid number for " + key + ": " + m.get(key));
+        }
     }
 
     private static long longVal(Map<String, String> m, String key, long def) {
         try { return Long.parseLong(m.getOrDefault(key, String.valueOf(def))); }
-        catch (NumberFormatException e) { return def; }
+        catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid number for " + key + ": " + m.get(key));
+        }
     }
 }
