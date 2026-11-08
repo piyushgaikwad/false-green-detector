@@ -13,9 +13,11 @@ public enum VerificationSignal {
     MISSING_TEST_REPORT,
     TESTS_NOT_EXECUTED,
     EMPTY_TEST_REPORT,
+    TESTS_FAILED,
 
     // Table 1 — Category: Log–Exit Code Inconsistency
     LOG_EXIT_CODE_INCONSISTENCY,
+    MISSING_LOG,
 
     // Table 1 — Category: Artifact Integrity Failure
     MISSING_ARTIFACT,
