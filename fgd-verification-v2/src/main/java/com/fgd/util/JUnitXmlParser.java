@@ -54,14 +54,14 @@ public final class JUnitXmlParser {
     }
 
     private static ParsedReport aggregateFromSuites(Element root) {
-        long tests = longAttr(root, "tests");
-        if (tests > 0) return fromSuiteElement(root);
-
-        // Root has no tests attr — aggregate from child <testsuite> elements.
         NodeList suites = root.getElementsByTagName("testsuite");
+        if (suites.getLength() == 0) return fromSuiteElement(root);
+
+        // Sum leaf suites only, so nested suites are not counted twice.
         long t = 0, f = 0, e = 0, s = 0;
         for (int i = 0; i < suites.getLength(); i++) {
-            if (suites.item(i) instanceof Element suite) {
+            if (suites.item(i) instanceof Element suite
+                    && suite.getElementsByTagName("testsuite").getLength() == 0) {
                 t += longAttr(suite, "tests");
                 f += longAttr(suite, "failures");
                 e += longAttr(suite, "errors");
