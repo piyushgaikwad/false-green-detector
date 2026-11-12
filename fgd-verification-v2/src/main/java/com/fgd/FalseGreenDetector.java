@@ -35,7 +35,7 @@ import java.util.List;
  *     [--cache-meta <path>]        default: cache/metadata.json
  *     [--out <path>]               default: artifacts/fgd_result.json
  *     [--required <csv>]           default: test_report.xml,build_artifact.bin,provenance.json
- *     [--test-report <filename>]   default: test_report.xml
+ *     [--test-report <csv>]        report files or directories, default: test_report.xml
  *     [--exit-code <int>]          CI job exit code, default: 0
  *     [--error-pattern <regex>]    extra log error pattern
  *     [--min-artifact-bytes <n>]   minimum artifact size threshold
