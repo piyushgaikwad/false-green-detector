@@ -57,15 +57,18 @@ public final class LogExitCodeCheck implements VerificationCheck {
 
         Path logFile = ctx.logsPath();
         if (!Files.exists(logFile)) {
-            result.detail("log_file_absent", logFile.toString());
+            result.signal(VerificationSignal.MISSING_LOG)
+                  .detail("log_file_absent", logFile.toString());
             return result.build();
         }
 
         String logContent;
         try {
-            logContent = Files.readString(logFile, StandardCharsets.UTF_8);
+            // Lenient decoding: a stray non-UTF-8 byte must not disable the scan.
+            logContent = new String(Files.readAllBytes(logFile), StandardCharsets.UTF_8);
         } catch (Exception e) {
-            result.detail("log_read_error", e.getMessage());
+            result.signal(VerificationSignal.MISSING_LOG)
+                  .detail("log_read_error", e.getMessage());
             return result.build();
         }
 
