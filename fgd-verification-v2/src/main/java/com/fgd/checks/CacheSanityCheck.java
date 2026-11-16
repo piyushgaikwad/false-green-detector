@@ -62,13 +62,17 @@ public final class CacheSanityCheck implements VerificationCheck {
                   .detail("cache_output_valid", outputValid)
                   .detail("cache_key", cacheKey);
 
-            if (Boolean.TRUE.equals(hit) && Boolean.FALSE.equals(outputValid)) {
+            if (hit == null) {
                 result.signal(VerificationSignal.CACHE_SANITY_FAIL)
-                      .detail("cache_fail_reason", "cache hit with outputValid=false");
+                      .detail("cache_fail_reason", "metadata has no boolean \"hit\" field");
+            } else if (hit && !Boolean.TRUE.equals(outputValid)) {
+                result.signal(VerificationSignal.CACHE_SANITY_FAIL)
+                      .detail("cache_fail_reason", "cache hit without outputValid=true");
             }
 
         } catch (Exception e) {
-            result.detail("cache_metadata_read_error", e.getMessage());
+            result.signal(VerificationSignal.CACHE_SANITY_FAIL)
+                  .detail("cache_metadata_read_error", e.getMessage());
         }
     }
 
@@ -96,7 +100,8 @@ public final class CacheSanityCheck implements VerificationCheck {
                           .detail("run_start_time", runStart.toString());
                 }
             } catch (Exception e) {
-                result.detail("timestamp_check_error_" + filename, e.getMessage());
+                result.signal(VerificationSignal.CACHE_SANITY_FAIL)
+                      .detail("timestamp_check_error_" + filename, e.getMessage());
             }
         }
     }
