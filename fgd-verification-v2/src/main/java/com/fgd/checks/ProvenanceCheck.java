@@ -15,8 +15,8 @@ import java.nio.file.Path;
  * Verifies that the generated artifacts correspond to the triggering commit.
  * Reads provenance.json (written by the CI build step) and asserts that:
  *   (a) the "commit" field matches the expected commit SHA passed to FGD,
- *   (b) the "branch" field (if present) matches the expected branch, and
- *   (c) the "buildId" field (if present) matches the orchestrator-issued build ID.
+ *   (b) the "branch" field (required when a branch is expected) matches the expected branch, and
+ *   (c) the "buildId" field (required when a build ID is expected) matches the orchestrator-issued build ID.
  *
  * A mismatch indicates that a prior commit's artifacts were promoted (e.g. due
  * to aggressive caching or a mis-configured pipeline), which can result in the
@@ -57,23 +57,21 @@ public final class ProvenanceCheck implements VerificationCheck {
                   .detail("provenance_build_id", provenanceBuildId)
                   .detail("expected_commit", ctx.commitId());
 
-            if (provenanceCommit != null && !provenanceCommit.equals(ctx.commitId())) {
+            if (!ctx.commitId().equals(provenanceCommit)) {
                 result.signal(VerificationSignal.PROVENANCE_MISMATCH)
                       .detail("commit_mismatch", "expected=" + ctx.commitId()
                               + " actual=" + provenanceCommit);
             }
 
             String expectedBranch = ctx.config().expectedBranch();
-            if (expectedBranch != null && provenanceBranch != null
-                    && !expectedBranch.equals(provenanceBranch)) {
+            if (expectedBranch != null && !expectedBranch.equals(provenanceBranch)) {
                 result.signal(VerificationSignal.PROVENANCE_MISMATCH)
                       .detail("branch_mismatch", "expected=" + expectedBranch
                               + " actual=" + provenanceBranch);
             }
 
             String expectedBuildId = ctx.config().expectedBuildId();
-            if (expectedBuildId != null && provenanceBuildId != null
-                    && !expectedBuildId.equals(provenanceBuildId)) {
+            if (expectedBuildId != null && !expectedBuildId.equals(provenanceBuildId)) {
                 result.signal(VerificationSignal.PROVENANCE_MISMATCH)
                       .detail("build_id_mismatch", "expected=" + expectedBuildId
                               + " actual=" + provenanceBuildId);
