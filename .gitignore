@@ -1,0 +1,8 @@
+.gradle/
+build/
+__pycache__/
+*.class
+.env
+records.jsonl
+plan.jsonl
+work/
