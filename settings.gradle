@@ -1,0 +1,2 @@
+rootProject.name = 'false-green-detector'
+include 'fgd-verification-v2', 'orchestrator'
