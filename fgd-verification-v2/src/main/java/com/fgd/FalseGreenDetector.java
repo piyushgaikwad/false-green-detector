@@ -13,8 +13,8 @@ import java.util.List;
  * False-Green Detector (FGD) — v2
  *
  * Entry point for the deterministic post-CI verification layer described in:
- *   "Beyond Green Builds: True-Green Verification and Policy-Driven Reliability
- *    in CI Pipelines" (Gaikwad & Patil, IEEE Access).
+ *   "False-Green Builds: Detecting Silent Failures in CI Pipelines through
+ *    Post-Execution Evidence Verification" (Gaikwad, Patil and Choi).
  *
  * FGD consumes CI-produced evidence (artifacts, test reports, logs, cache
  * metadata, provenance) and reclassifies CI-reported success as either

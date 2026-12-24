@@ -1,4 +1,4 @@
-# FGD v2 — Low-Level Design
+# FGD v2 — Architectural Design
 
 ## Package Structure
 
@@ -75,8 +75,8 @@ VerificationEngine.run(ctx)                                   │
 
 | Paper Category              | VerificationCheck        | VerificationSignal(s)                                       |
 |-----------------------------|--------------------------|-------------------------------------------------------------|
-| Missing Test Evidence       | TestExecutionCheck       | MISSING_TEST_REPORT, EMPTY_TEST_REPORT, TESTS_NOT_EXECUTED, TESTS_FAILED |
-| Log–Exit Code Inconsistency | LogExitCodeCheck         | LOG_EXIT_CODE_INCONSISTENCY, MISSING_LOG                    |
+| Missing Test Evidence       | TestExecutionCheck       | MISSING_TEST_REPORT, EMPTY_TEST_REPORT, TESTS_NOT_EXECUTED |
+| Log–Exit Code Inconsistency | LogExitCodeCheck         | LOG_EXIT_CODE_INCONSISTENCY, MISSING_LOG, TESTS_FAILED      |
 | Artifact Integrity Failure  | ArtifactIntegrityCheck   | MISSING_ARTIFACT, EMPTY_ARTIFACT, CORRUPT_ARTIFACT          |
 | Cache-Induced Failure       | CacheSanityCheck         | CACHE_SANITY_FAIL                                           |
 | Provenance Mismatch         | ProvenanceCheck          | PROVENANCE_MISMATCH                                         |

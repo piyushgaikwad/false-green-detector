@@ -65,7 +65,7 @@ Validate outputs are parseable and non-corrupt
 - checksums match (optional)
 - size ranges (optional)
 
-**Signals:** `CORRUPT_TEST_REPORT`, `CORRUPT_COVERAGE`, `INVALID_JSON`
+**Signals:** `EMPTY_ARTIFACT`, `CORRUPT_ARTIFACT`
 
 ### 3) “Tests actually ran” checks
 Detect green without real execution
@@ -74,7 +74,7 @@ Detect green without real execution
 - not suspiciously low test count
 - required groups present (unit/integration)
 
-**Signals:** `TESTS_NOT_EXECUTED`, `SUSPICIOUSLY_LOW_TEST_COUNT`
+**Signals:** `MISSING_TEST_REPORT`, `EMPTY_TEST_REPORT`, `TESTS_NOT_EXECUTED`, `TESTS_FAILED`
 
 ### 4) Log + exit-code consistency checks
 Catch exit code 0 while logs show errors
@@ -87,7 +87,7 @@ Catch exit code 0 while logs show errors
   - tool-specific failure strings
 - verify step-level exit codes if available
 
-**Signals:** `IGNORED_ERROR`, `ERROR_SIGNATURE_WITH_EXIT_0`
+**Signals:** `LOG_EXIT_CODE_INCONSISTENCY`, `MISSING_LOG`
 
 ### 5) Cache sanity checks
 Detect “green” due to bad cache hits
@@ -95,7 +95,7 @@ Detect “green” due to bad cache hits
 - outputs don’t match inputs (if hashes are tracked)
 - stale artifact version mismatch (commit id differs)
 
-**Signals:** `CACHE_SANITY_FAIL`, `STALE_OUTPUT`
+**Signals:** `CACHE_SANITY_FAIL`
 
 ### 6) Artifact provenance checks
 Tie artifacts to the exact commit/run
@@ -115,4 +115,25 @@ FGD returns (minimum):
 
 Example:
 ```json
-{ "verdict": "FALSE_GREEN", "signals": ["MISSING_ARTIFACT", "IGNORED_ERROR"] }
+{ "verdict": "FALSE_GREEN", "signals": ["MISSING_ARTIFACT", "LOG_EXIT_CODE_INCONSISTENCY"] }
+
+---
+
+## Build and run
+
+```bash
+./gradlew test                       # detector and orchestrator tests
+./gradlew :fgd-verification-v2:jar   # build the detector
+docker build -f dockerfile -t fgd:v1.0 .
+docker run --rm -v "$PWD/evidence:/evidence" fgd:v1.0 --commit <sha>
+```
+
+The checklist above describes the design goals. [ARCHITECTURAL-DESIGN.md](fgd-verification-v2/ARCHITECTURAL-DESIGN.md) lists what v2 implements;
+coverage reports, test-count floors and required test groups are not implemented.
+
+To run the retry-strategy experiment, see [experiment/README.md](experiment/README.md).
+
+## Paper
+
+"False-Green Builds: Detecting Silent Failures in CI Pipelines through Post-Execution Evidence
+Verification", Piyush Gaikwad, Amruta Patil and Yoonsuk Choi.
